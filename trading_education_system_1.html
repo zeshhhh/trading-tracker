@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Education System - Zeshon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Roadmap Styles */
+        .roadmap-phase {
+            margin-bottom: 40px;
+            border-left: 4px solid #667eea;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .roadmap-phase::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+
+        .roadmap-phase.completed::before {
+            background: #10b981;
+        }
+
+        .roadmap-phase.completed {
+            border-left-color: #10b981;
+        }
+
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .phase-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .phase-duration {
+            background: #f3f4f6;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .phase-description {
+            color: #6b7280;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .phase-tasks {
+            display: grid;
+            gap: 12px;
+        }
+
+        .task-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:hover {
+            background: #f3f4f6;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
+        .task-text {
+            flex: 1;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        /* Education Tracker Styles */
+        .topic-section {
+            margin-bottom: 30px;
+        }
+
+        .topic-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .subtopic-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .subtopic-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .subtopic-item:hover {
+            background: #f3f4f6;
+            transform: translateX(5px);
+        }
+
+        .subtopic-checkbox {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+
+        .subtopic-content {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .subtopic-title {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .subtopic-description {
+            font-size: 0.9em;
+            color: #6b7280;
+        }
+
+        .progress-bar-container {
+            width: 120px;
+        }
+
+        .progress-label {
+            font-size: 0.8em;
+            color: #6b7280;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Journal Styles */
+        .journal-controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .trade-form {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .trades-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .trade-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .trade-card.win {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .trade-card.loss {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .trade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .trade-symbol {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .trade-result {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .trade-result.win {
+            background: #10b981;
+            color: white;
+        }
+
+        .trade-result.loss {
+            background: #ef4444;
+            color: white;
+        }
+
+        .trade-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .trade-detail {
+            font-size: 0.9em;
+        }
+
+        .trade-detail-label {
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .trade-detail-value {
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .trade-notes {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            color: #374151;
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .sync-status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #6b7280;
+        }
+
+        .sync-status.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .sync-status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trade-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 Trading Education System</h1>
+            <p>From NS Soldier to Systematic Swing Trader | Target: Live Trading by Nov 2026</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="roadmap">🗺️ Roadmap</button>
+            <button class="tab" data-tab="education">📚 Education Tracker</button>
+            <button class="tab" data-tab="journal">📊 Paper Trading Journal</button>
+            <button class="tab" data-tab="settings">⚙️ Settings</button>
+        </div>
+
+        <!-- Roadmap Tab -->
+        <div class="tab-content active" id="roadmap">
+            <div id="roadmapPhases"></div>
+        </div>
+
+        <!-- Education Tracker Tab -->
+        <div class="tab-content" id="education">
+            <div id="educationTopics"></div>
+        </div>
+
+        <!-- Paper Trading Journal Tab -->
+        <div class="tab-content" id="journal">
+            <div class="stats-grid" id="journalStats"></div>
+            
+            <div class="journal-controls">
+                <h2 style="color: #1f2937;">Paper Trades Log</h2>
+                <button class="btn" id="addTradeBtn">+ Add Trade</button>
+            </div>
+
+            <div class="trade-form" id="tradeForm" style="display: none;">
+                <h3 style="margin-bottom: 20px; color: #1f2937;">New Paper Trade</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="tradeDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Symbol</label>
+                        <input type="text" id="tradeSymbol" placeholder="e.g., AAPL" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Direction</label>
+                        <select id="tradeDirection">
+                            <option value="long">Long</option>
+                            <option value="short">Short</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Entry Price ($)</label>
+                        <input type="number" step="0.01" id="entryPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Exit Price ($)</label>
+                        <input type="number" step="0.01" id="exitPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Position Size (shares)</label>
+                        <input type="number" id="positionSize" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stop Loss ($)</label>
+                        <input type="number" step="0.01" id="stopLoss">
+                    </div>
+                    <div class="form-group">
+                        <label>Target ($)</label>
+                        <input type="number" step="0.01" id="target">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Setup/Strategy</label>
+                    <input type="text" id="tradeSetup" placeholder="e.g., Pullback to 50MA, RSI oversold">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Trade Notes & Lessons</label>
+                    <textarea id="tradeNotes" placeholder="What worked? What didn't? Emotions felt?"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn" id="saveTradeBtn">Save Trade</button>
+                    <button class="btn btn-secondary" id="cancelTradeBtn">Cancel</button>
+                </div>
+            </div>
+
+            <div class="trades-list" id="tradesList"></div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings">
+            <h2 style="color: #1f2937; margin-bottom: 20px;">Cloud Sync Settings</h2>
+            
+            <div class="trade-form">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">JSONBin Configuration</h3>
+                <p style="color: #6b7280; margin-bottom: 20px; line-height: 1.6;">
+                    Enable cloud sync to access your trading data across all devices. Create a free account at 
+                    <a href="https://jsonbin.io" target="_blank" style="color: #667eea; font-weight: 600;">jsonbin.io</a>
+                </p>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Bin ID</label>
+                    <input type="text" id="settingsBinId" placeholder="e.g., 69c01602c3097a1dd54ba750" style="font-family: monospace;">
+                    <small style="color: #6b7280; margin-top: 4px; display: block;">
+                        Find this in your JSONBin dashboard after creating a bin
+                    </small>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>API Key (Master Key)</label>
+                    <input type="password" id="settingsApiKey" placeholder="e.g., $2a$10$..." style="font-family: monospace;">
+                    <small style="color: #6b7280; margin-top: 4px; display: block;">
+                        Get this from API Keys section in JSONBin
+                    </small>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn" id="saveSettingsBtn">💾 Save & Sync Now</button>
+                    <button class="btn btn-secondary" id="testConnectionBtn">🔍 Test Connection</button>
+                    <button class="btn btn-secondary" id="clearSettingsBtn">🗑️ Clear Settings</button>
+                </div>
+
+                <div id="settingsStatus" style="padding: 12px; border-radius: 8px; display: none; margin-top: 15px;"></div>
+            </div>
+
+            <div class="trade-form" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">How to Set Up Cloud Sync</h3>
+                <ol style="color: #374151; line-height: 1.8; padding-left: 20px;">
+                    <li>Go to <a href="https://jsonbin.io" target="_blank" style="color: #667eea; font-weight: 600;">jsonbin.io</a> and create a free account</li>
+                    <li>Click <strong>"Create a Bin"</strong> in the Bins section</li>
+                    <li>Paste this initial data:
+                        <pre style="background: #f3f4f6; padding: 10px; border-radius: 6px; margin: 10px 0; overflow-x: auto;">{"roadmap": [], "education": [], "trades": []}</pre>
+                    </li>
+                    <li>Name your bin (e.g., "trading-tracker") and create it</li>
+                    <li>Copy the <strong>Bin ID</strong> from your bins list (long alphanumeric string)</li>
+                    <li>Go to <strong>"API Keys"</strong> in the left sidebar</li>
+                    <li>Copy your <strong>Master Key</strong> (starts with $2a$10$...)</li>
+                    <li>Paste both values in the fields above and click "Save & Sync Now"</li>
+                </ol>
+                <p style="color: #6b7280; margin-top: 15px; font-style: italic;">
+                    💡 Tip: Without cloud sync, your data is stored locally in your browser and works perfectly fine!
+                </p>
+            </div>
+
+            <div class="trade-form" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Data Management</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" id="exportDataBtn">📥 Export Data (JSON)</button>
+                    <button class="btn btn-secondary" id="importDataBtn">📤 Import Data</button>
+                    <button class="btn" style="background: #ef4444;" id="resetDataBtn">⚠️ Reset All Data</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json" style="display: none;">
+            </div>
+        </div>
+
+        <div class="sync-status" id="syncStatus">💾 All changes auto-saved to cloud</div>
+    </div>
+
+    <script>
+        // JSONBin Configuration - Now loaded from localStorage
+        let JSONBIN_BIN_ID = localStorage.getItem('tradingSystem_binId') || '';
+        let JSONBIN_API_KEY = localStorage.getItem('tradingSystem_apiKey') || '';
+
+        // Check if cloud sync is enabled
+        function isCloudSyncEnabled() {
+            return JSONBIN_BIN_ID && JSONBIN_API_KEY;
+        }
+
+        // Data Structure
+        let appData = {
+            roadmap: [
+                {
+                    id: 'phase1',
+                    title: 'Phase 1: Foundation',
+                    duration: 'May - Jun 2026 (Weeks 1-4)',
+                    description: 'Build theoretical knowledge while still in NS. Focus on understanding market mechanics, terminology, and basic analysis without capital risk.',
+                    tasks: [
+                        { id: 'p1t1', text: 'Read "A Beginner\'s Guide to the Stock Market" by Matthew Kratter', completed: false },
+                        { id: 'p1t2', text: 'Read "How to Day Trade for a Living" by Andrew Aziz (applicable to swing trading)', completed: false },
+                        { id: 'p1t3', text: 'Complete IBKR\'s free trading education courses (Education tab)', completed: false },
+                        { id: 'p1t4', text: 'Watch 20+ hours of technical analysis videos (YouTube: Rayner Teo, The Trading Channel)', completed: false },
+                        { id: 'p1t5', text: 'Set up IBKR Paper Trading account', completed: false },
+                        { id: 'p1t6', text: 'Download and configure TWS (Trader Workstation)', completed: false },
+                        { id: 'p1t7', text: 'Study candlestick patterns (20+ patterns)', completed: false },
+                        { id: 'p1t8', text: 'Learn to read charts on TradingView (free account)', completed: false },
+                        { id: 'p1t9', text: 'Complete all Education Tracker topics in Basic Technical Analysis section', completed: false }
+                    ],
+                    completed: false
+                },
+                {
+                    id: 'phase2',
+                    title: 'Phase 2: Paper Trading Intensive',
+                    duration: 'Jul - Aug 2026 (Months 2-3)',
+                    description: 'Execute real trades with fake money. Develop muscle memory for entries, exits, and emotional discipline. Track everything meticulously.',
+                    tasks: [
+                        { id: 'p2t1', text: 'Execute minimum 30 paper trades (aim for 50+)', completed: false },
+                        { id: 'p2t2', text: 'Test 3 different swing trading strategies and compare results', completed: false },
+                        { id: 'p2t3', text: 'Maintain detailed trade journal for every single trade (use Paper Trading Journal tab)', completed: false },
+                        { id: 'p2t4', text: 'Achieve 3 consecutive profitable weeks (consistency over big wins)', completed: false },
+                        { id: 'p2t5', text: 'Calculate your win rate, profit factor, and max drawdown', completed: false },
+                        { id: 'p2t6', text: 'Practice position sizing calculations for every trade', completed: false },
+                        { id: 'p2t7', text: 'Test stop loss placement strategies (technical vs. ATR-based)', completed: false },
+                        { id: 'p2t8', text: 'Review and identify your 3 most common mistakes', completed: false },
+                        { id: 'p2t9', text: 'Create a personal trading checklist (pre-trade, during, post-trade)', completed: false },
+                        { id: 'p2t10', text: 'Complete Advanced Technical Analysis topics in Education Tracker', completed: false }
+                    ],
+                    completed: false
+                },
+                {
+                    id: 'phase3',
+                    title: 'Phase 3: Strategy Refinement',
+                    duration: 'Sep - Oct 2026 (Months 4-5)',
+                    description: 'Finalize your edge. Identify what setups work for YOUR psychology and schedule. Prepare for live capital deployment post-ORD.',
+                    tasks: [
+                        { id: 'p3t1', text: 'Select ONE primary strategy to master (based on paper trading results)', completed: false },
+                        { id: 'p3t2', text: 'Execute 50+ trades using ONLY your chosen strategy', completed: false },
+                        { id: 'p3t3', text: 'Document your complete trading plan (1-2 pages: setups, rules, risk management)', completed: false },
+                        { id: 'p3t4', text: 'Backtest your strategy on 6 months of historical data (TradingView)', completed: false },
+                        { id: 'p3t5', text: 'Achieve minimum 1.5 profit factor over 30+ trades', completed: false },
+                        { id: 'p3t6', text: 'Practice emotional control: identify triggers for FOMO, revenge trading', completed: false },
+                        { id: 'p3t7', text: 'Set up stock screeners in IBKR for your strategy', completed: false },
+                        { id: 'p3t8', text: 'Create watchlist of 20-30 liquid stocks that fit your criteria', completed: false },
+                        { id: 'p3t9', text: 'Complete Risk Management & Psychology topics in Education Tracker', completed: false },
+                        { id: 'p3t10', text: 'Determine exact capital allocation for live trading (recommend $1,000-2,000)', completed: false }
+                    ],
+                    completed: false
+                },
+                {
+                    id: 'phase4',
+                    title: 'Phase 4: Live Trading - Small Capital',
+                    duration: 'Nov 2026 - Jan 2027 (Post-ORD, Months 6-8)',
+                    description: 'Go live with real money but small size. Focus on execution discipline and emotional management. Profits are secondary to following your rules.',
+                    tasks: [
+                        { id: 'p4t1', text: 'Fund trading account with $1,000-2,000 (separate from CSPX/VWRA)', completed: false },
+                        { id: 'p4t2', text: 'Risk maximum 1% per trade ($10-20 per trade)', completed: false },
+                        { id: 'p4t3', text: 'Execute first 10 live trades (expect nervousness, that\'s normal)', completed: false },
+                        { id: 'p4t4', text: 'Complete 30 total live trades minimum', completed: false },
+                        { id: 'p4t5', text: 'Maintain 100% adherence to stop losses (no exceptions)', completed: false },
+                        { id: 'p4t6', text: 'Weekly review: Compare live vs. paper trading performance', completed: false },
+                        { id: 'p4t7', text: 'Track emotional state before/during/after each trade', completed: false },
+                        { id: 'p4t8', text: 'Identify psychological differences between paper and live money', completed: false },
+                        { id: 'p4t9', text: 'Join trading community for accountability (Reddit r/SwingTrading, local Telegram)', completed: false },
+                        { id: 'p4t10', text: 'End-of-phase evaluation: Profitable for 2 consecutive months?', completed: false }
+                    ],
+                    completed: false
+                },
+                {
+                    id: 'phase5',
+                    title: 'Phase 5: Scale or Reassess',
+                    duration: 'Feb 2027+ (Before SMU Starts)',
+                    description: 'Decision point. If consistently profitable, gradually scale position sizes. If not, return to paper trading or stick to passive investing.',
+                    tasks: [
+                        { id: 'p5t1', text: 'Calculate 6-month performance metrics (win rate, profit factor, Sharpe ratio)', completed: false },
+                        { id: 'p5t2', text: 'IF PROFITABLE: Increase risk to 1.5% per trade', completed: false },
+                        { id: 'p5t3', text: 'IF PROFITABLE: Add $1,000 to trading capital', completed: false },
+                        { id: 'p5t4', text: 'IF NOT PROFITABLE: Analyze failure points (strategy? execution? psychology?)', completed: false },
+                        { id: 'p5t5', text: 'IF NOT PROFITABLE: Return to paper trading OR accept trading isn\'t your edge', completed: false },
+                        { id: 'p5t6', text: 'Optimize time management with SMU schedule (trading around classes)', completed: false },
+                        { id: 'p5t7', text: 'Consider partial automation: alerts, screeners, journaling tools', completed: false },
+                        { id: 'p5t8', text: 'Reevaluate opportunity cost: Trading ROI vs. tutoring income vs. study time', completed: false },
+                        { id: 'p5t9', text: 'Set 12-month goals: Target return %, max drawdown tolerance, time commitment', completed: false },
+                        { id: 'p5t10', text: 'Final decision: Scale up, maintain current level, or wind down trading', completed: false }
+                    ],
+                    completed: false
+                }
+            ],
+            education: [
+                {
+                    id: 'market-basics',
+                    title: '1. Market Mechanics & Terminology',
+                    subtopics: [
+                        { id: 'mb1', title: 'Order Types', description: 'Market, Limit, Stop Loss, Stop Limit orders', completed: false },
+                        { id: 'mb2', title: 'Bid-Ask Spread', description: 'Understanding liquidity and spreads', completed: false },
+                        { id: 'mb3', title: 'Market vs. Limit Orders', description: 'When to use each type', completed: false },
+                        { id: 'mb4', title: 'Long vs. Short', description: 'Buying and shorting mechanics', completed: false },
+                        { id: 'mb5', title: 'Trading Hours', description: 'Pre-market, regular, after-hours sessions', completed: false },
+                        { id: 'mb6', title: 'Volume Analysis', description: 'What volume tells you about price moves', completed: false },
+                        { id: 'mb7', title: 'Stock Screeners', description: 'Finding trading opportunities efficiently', completed: false }
+                    ]
+                },
+                {
+                    id: 'basic-ta',
+                    title: '2. Basic Technical Analysis',
+                    subtopics: [
+                        { id: 'bta1', title: 'Candlestick Basics', description: 'Reading OHLC, bullish/bearish candles', completed: false },
+                        { id: 'bta2', title: 'Support & Resistance', description: 'Identifying key price levels', completed: false },
+                        { id: 'bta3', title: 'Trendlines', description: 'Drawing and trading trends', completed: false },
+                        { id: 'bta4', title: 'Moving Averages', description: '20/50/200 MA/EMA usage', completed: false },
+                        { id: 'bta5', title: 'Chart Timeframes', description: 'Multiple timeframe analysis', completed: false },
+                        { id: 'bta6', title: 'Price Action', description: 'Reading charts without indicators', completed: false },
+                        { id: 'bta7', title: 'Volume Patterns', description: 'Volume + price relationship', completed: false }
+                    ]
+                },
+                {
+                    id: 'advanced-ta',
+                    title: '3. Advanced Technical Analysis',
+                    subtopics: [
+                        { id: 'ata1', title: 'RSI (Relative Strength Index)', description: 'Overbought/oversold conditions', completed: false },
+                        { id: 'ata2', title: 'MACD', description: 'Momentum and trend confirmation', completed: false },
+                        { id: 'ata3', title: 'Bollinger Bands', description: 'Volatility and mean reversion', completed: false },
+                        { id: 'ata4', title: 'Fibonacci Retracements', description: 'Key retracement levels', completed: false },
+                        { id: 'ata5', title: 'Candlestick Patterns', description: 'Doji, Hammer, Engulfing, etc.', completed: false },
+                        { id: 'ata6', title: 'Chart Patterns', description: 'Triangles, H&S, double tops/bottoms', completed: false },
+                        { id: 'ata7', title: 'Divergence', description: 'Price/indicator divergence signals', completed: false },
+                        { id: 'ata8', title: 'ATR (Average True Range)', description: 'Volatility-based stop placement', completed: false }
+                    ]
+                },
+                {
+                    id: 'risk-mgmt',
+                    title: '4. Risk Management',
+                    subtopics: [
+                        { id: 'rm1', title: '1-2% Rule', description: 'Never risk more than 2% per trade', completed: false },
+                        { id: 'rm2', title: 'Position Sizing', description: 'Calculate exact share quantity', completed: false },
+                        { id: 'rm3', title: 'Stop Loss Placement', description: 'Technical vs. percentage-based', completed: false },
+                        { id: 'rm4', title: 'Risk-Reward Ratio', description: 'Minimum 1:2 R:R targeting', completed: false },
+                        { id: 'rm5', title: 'Portfolio Heat', description: 'Total risk across all positions', completed: false },
+                        { id: 'rm6', title: 'Drawdown Management', description: 'When to reduce size or stop', completed: false },
+                        { id: 'rm7', title: 'Win Rate vs. R:R', description: 'How they work together', completed: false }
+                    ]
+                },
+                {
+                    id: 'strategy',
+                    title: '5. Swing Trading Strategies',
+                    subtopics: [
+                        { id: 'st1', title: 'Trend Following', description: 'Trading with the trend', completed: false },
+                        { id: 'st2', title: 'Pullback Trading', description: 'Buying dips in uptrends', completed: false },
+                        { id: 'st3', title: 'Breakout Trading', description: 'Trading range breakouts', completed: false },
+                        { id: 'st4', title: 'Mean Reversion', description: 'Fading extremes', completed: false },
+                        { id: 'st5', title: 'Gap Trading', description: 'Trading overnight gaps', completed: false },
+                        { id: 'st6', title: 'Earnings Plays', description: 'Pre/post-earnings strategies', completed: false },
+                        { id: 'st7', title: 'Backtesting', description: 'Testing strategies on historical data', completed: false }
+                    ]
+                },
+                {
+                    id: 'psychology',
+                    title: '6. Trading Psychology',
+                    subtopics: [
+                        { id: 'psy1', title: 'Emotional Control', description: 'Managing fear and greed', completed: false },
+                        { id: 'psy2', title: 'FOMO Management', description: 'Avoiding chasing trades', completed: false },
+                        { id: 'psy3', title: 'Revenge Trading', description: 'Breaking the revenge cycle', completed: false },
+                        { id: 'psy4', title: 'Confirmation Bias', description: 'Staying objective', completed: false },
+                        { id: 'psy5', title: 'Loss Aversion', description: 'Taking losses when needed', completed: false },
+                        { id: 'psy6', title: 'Overtrading', description: 'Quality over quantity', completed: false },
+                        { id: 'psy7', title: 'Discipline & Consistency', description: 'Following your plan', completed: false },
+                        { id: 'psy8', title: 'Trade Journaling', description: 'Learning from every trade', completed: false }
+                    ]
+                },
+                {
+                    id: 'ibkr-platform',
+                    title: '7. IBKR Platform Mastery',
+                    subtopics: [
+                        { id: 'ibkr1', title: 'TWS Navigation', description: 'Desktop platform basics', completed: false },
+                        { id: 'ibkr2', title: 'Order Entry', description: 'Quick order placement', completed: false },
+                        { id: 'ibkr3', title: 'ChartTrader', description: 'Charting and analysis tools', completed: false },
+                        { id: 'ibkr4', title: 'Stock Scanner', description: 'Finding opportunities', completed: false },
+                        { id: 'ibkr5', title: 'Watchlists', description: 'Organizing stocks', completed: false },
+                        { id: 'ibkr6', title: 'Performance Reports', description: 'Analyzing your results', completed: false },
+                        { id: 'ibkr7', title: 'Mobile App', description: 'Trading on the go', completed: false }
+                    ]
+                }
+            ],
+            trades: []
+        };
+
+        // Load data from JSONBin or localStorage
+        async function loadData() {
+            // Try to load from cloud first if configured
+            if (isCloudSyncEnabled()) {
+                try {
+                    const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+                        headers: {
+                            'X-Master-Key': JSONBIN_API_KEY
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        appData = data.record;
+                        // Save to localStorage as backup
+                        localStorage.setItem('tradingSystem_data', JSON.stringify(appData));
+                        updateSyncStatus('✅ Data loaded from cloud', 'success');
+                        renderAll();
+                        return;
+                    } else {
+                        throw new Error('Failed to load from cloud');
+                    }
+                } catch (error) {
+                    console.log('Cloud load failed, trying localStorage:', error);
+                    updateSyncStatus('⚠️ Cloud load failed, using local backup', 'error');
+                }
+            }
+            
+            // Try localStorage
+            const localData = localStorage.getItem('tradingSystem_data');
+            if (localData) {
+                try {
+                    appData = JSON.parse(localData);
+                    updateSyncStatus(isCloudSyncEnabled() ? '📱 Using local data (cloud sync failed)' : '💾 Using local storage (no cloud sync)', '');
+                } catch (error) {
+                    console.log('Error parsing local data:', error);
+                    updateSyncStatus('📝 Starting fresh', '');
+                }
+            } else {
+                updateSyncStatus(isCloudSyncEnabled() ? '🆕 Creating new cloud storage' : '💾 Using local storage', '');
+            }
+            
+            renderAll();
+        }
+
+        // Save data to JSONBin and localStorage
+        async function saveData() {
+            // Always save to localStorage first
+            localStorage.setItem('tradingSystem_data', JSON.stringify(appData));
+            
+            // Try cloud sync if configured
+            if (isCloudSyncEnabled()) {
+                try {
+                    const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': JSONBIN_API_KEY
+                        },
+                        body: JSON.stringify(appData)
+                    });
+                    
+                    if (response.ok) {
+                        updateSyncStatus('✅ Saved to cloud + local', 'success');
+                    } else {
+                        throw new Error('Cloud save failed');
+                    }
+                } catch (error) {
+                    updateSyncStatus('💾 Saved locally (cloud sync failed)', 'error');
+                }
+            } else {
+                updateSyncStatus('💾 Saved locally', 'success');
+            }
+        }
+
+        function updateSyncStatus(message, type) {
+            const status = document.getElementById('syncStatus');
+            status.textContent = message;
+            status.className = 'sync-status ' + type;
+        }
+
+        // Render functions
+        function renderRoadmap() {
+            const container = document.getElementById('roadmapPhases');
+            container.innerHTML = appData.roadmap.map(phase => `
+                <div class="roadmap-phase ${phase.completed ? 'completed' : ''}">
+                    <div class="phase-header">
+                        <div class="phase-title">${phase.title}</div>
+                        <div class="phase-duration">${phase.duration}</div>
+                    </div>
+                    <div class="phase-description">${phase.description}</div>
+                    <div class="phase-tasks">
+                        ${phase.tasks.map(task => `
+                            <div class="task-item ${task.completed ? 'completed' : ''}">
+                                <input type="checkbox" 
+                                       class="task-checkbox" 
+                                       data-phase="${phase.id}" 
+                                       data-task="${task.id}"
+                                       ${task.completed ? 'checked' : ''}>
+                                <div class="task-text">${task.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // Add event listeners
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', handleTaskToggle);
+            });
+        }
+
+        function renderEducation() {
+            const container = document.getElementById('educationTopics');
+            container.innerHTML = appData.education.map(topic => {
+                const completedCount = topic.subtopics.filter(st => st.completed).length;
+                const totalCount = topic.subtopics.length;
+                const progress = (completedCount / totalCount) * 100;
+
+                return `
+                    <div class="topic-section">
+                        <div class="topic-header">
+                            ${topic.title}
+                            <span style="font-size: 0.8em; opacity: 0.9;">(${completedCount}/${totalCount})</span>
+                        </div>
+                        <div class="subtopic-grid">
+                            ${topic.subtopics.map(subtopic => `
+                                <div class="subtopic-item">
+                                    <input type="checkbox" 
+                                           class="subtopic-checkbox" 
+                                           data-topic="${topic.id}" 
+                                           data-subtopic="${subtopic.id}"
+                                           ${subtopic.completed ? 'checked' : ''}>
+                                    <div class="subtopic-content">
+                                        <div class="subtopic-title">${subtopic.title}</div>
+                                        <div class="subtopic-description">${subtopic.description}</div>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-label">${Math.round(progress)}%</div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: ${progress}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add event listeners
+            document.querySelectorAll('.subtopic-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', handleSubtopicToggle);
+            });
+        }
+
+        function renderJournal() {
+            // Calculate stats
+            const totalTrades = appData.trades.length;
+            const winningTrades = appData.trades.filter(t => t.pnl > 0).length;
+            const winRate = totalTrades > 0 ? ((winningTrades / totalTrades) * 100).toFixed(1) : 0;
+            const totalPnL = appData.trades.reduce((sum, t) => sum + t.pnl, 0);
+            const avgWin = winningTrades > 0 
+                ? appData.trades.filter(t => t.pnl > 0).reduce((sum, t) => sum + t.pnl, 0) / winningTrades 
+                : 0;
+            const losingTrades = totalTrades - winningTrades;
+            const avgLoss = losingTrades > 0
+                ? Math.abs(appData.trades.filter(t => t.pnl <= 0).reduce((sum, t) => sum + t.pnl, 0) / losingTrades)
+                : 0;
+            const profitFactor = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : 0;
+
+            // Render stats
+            document.getElementById('journalStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${totalTrades}</div>
+                    <div class="stat-label">Total Trades</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${winRate}%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">$${totalPnL.toFixed(2)}</div>
+                    <div class="stat-label">Total P&L</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${profitFactor}</div>
+                    <div class="stat-label">Profit Factor</div>
+                </div>
+            `;
+
+            // Render trades
+            const tradesList = document.getElementById('tradesList');
+            if (appData.trades.length === 0) {
+                tradesList.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 40px;">No trades logged yet. Click "Add Trade" to start journaling!</p>';
+            } else {
+                tradesList.innerHTML = appData.trades
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .map((trade, index) => `
+                        <div class="trade-card ${trade.pnl > 0 ? 'win' : 'loss'}">
+                            <div class="trade-header">
+                                <div class="trade-symbol">${trade.symbol} - ${trade.direction.toUpperCase()}</div>
+                                <div class="trade-result ${trade.pnl > 0 ? 'win' : 'loss'}">
+                                    ${trade.pnl > 0 ? '+' : ''}$${trade.pnl.toFixed(2)} (${trade.pnlPercent > 0 ? '+' : ''}${trade.pnlPercent.toFixed(2)}%)
+                                </div>
+                            </div>
+                            <div class="trade-details">
+                                <div class="trade-detail">
+                                    <div class="trade-detail-label">Date</div>
+                                    <div class="trade-detail-value">${trade.date}</div>
+                                </div>
+                                <div class="trade-detail">
+                                    <div class="trade-detail-label">Entry</div>
+                                    <div class="trade-detail-value">$${trade.entry.toFixed(2)}</div>
+                                </div>
+                                <div class="trade-detail">
+                                    <div class="trade-detail-label">Exit</div>
+                                    <div class="trade-detail-value">$${trade.exit.toFixed(2)}</div>
+                                </div>
+                                <div class="trade-detail">
+                                    <div class="trade-detail-label">Position Size</div>
+                                    <div class="trade-detail-value">${trade.size} shares</div>
+                                </div>
+                                ${trade.stopLoss ? `
+                                <div class="trade-detail">
+                                    <div class="trade-detail-label">Stop Loss</div>
+                                    <div class="trade-detail-value">$${trade.stopLoss.toFixed(2)}</div>
+                                </div>
+                                ` : ''}
+                                ${trade.target ? `
+                                <div class="trade-detail">
+                                    <div class="trade-detail-label">Target</div>
+                                    <div class="trade-detail-value">$${trade.target.toFixed(2)}</div>
+                                </div>
+                                ` : ''}
+                                ${trade.setup ? `
+                                <div class="trade-detail" style="grid-column: 1/-1;">
+                                    <div class="trade-detail-label">Setup</div>
+                                    <div class="trade-detail-value">${trade.setup}</div>
+                                </div>
+                                ` : ''}
+                            </div>
+                            ${trade.notes ? `
+                                <div class="trade-notes">
+                                    <strong>Notes:</strong><br>${trade.notes}
+                                </div>
+                            ` : ''}
+                            <button class="delete-btn" data-index="${index}">Delete Trade</button>
+                        </div>
+                    `).join('');
+
+                // Add delete listeners
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = parseInt(e.target.dataset.index);
+                        if (confirm('Delete this trade?')) {
+                            appData.trades.splice(index, 1);
+                            saveData();
+                            renderJournal();
+                        }
+                    });
+                });
+            }
+        }
+
+        function renderAll() {
+            renderRoadmap();
+            renderEducation();
+            renderJournal();
+        }
+
+        // Event handlers
+        function handleTaskToggle(e) {
+            const phaseId = e.target.dataset.phase;
+            const taskId = e.target.dataset.task;
+            
+            const phase = appData.roadmap.find(p => p.id === phaseId);
+            const task = phase.tasks.find(t => t.id === taskId);
+            task.completed = e.target.checked;
+            
+            // Update phase completion
+            phase.completed = phase.tasks.every(t => t.completed);
+            
+            saveData();
+            renderRoadmap();
+        }
+
+        function handleSubtopicToggle(e) {
+            const topicId = e.target.dataset.topic;
+            const subtopicId = e.target.dataset.subtopic;
+            
+            const topic = appData.education.find(t => t.id === topicId);
+            const subtopic = topic.subtopics.find(st => st.id === subtopicId);
+            subtopic.completed = e.target.checked;
+            
+            saveData();
+            renderEducation();
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                // Update active states
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+
+        // Trade form handling
+        document.getElementById('addTradeBtn').addEventListener('click', () => {
+            document.getElementById('tradeForm').style.display = 'block';
+            document.getElementById('tradeDate').valueAsDate = new Date();
+        });
+
+        document.getElementById('cancelTradeBtn').addEventListener('click', () => {
+            document.getElementById('tradeForm').style.display = 'none';
+            document.getElementById('tradeForm').querySelector('form')?.reset();
+        });
+
+        document.getElementById('saveTradeBtn').addEventListener('click', () => {
+            const entry = parseFloat(document.getElementById('entryPrice').value);
+            const exit = parseFloat(document.getElementById('exitPrice').value);
+            const size = parseInt(document.getElementById('positionSize').value);
+            const direction = document.getElementById('tradeDirection').value;
+            
+            const pnl = direction === 'long' 
+                ? (exit - entry) * size 
+                : (entry - exit) * size;
+            const pnlPercent = ((exit - entry) / entry) * 100 * (direction === 'long' ? 1 : -1);
+            
+            const trade = {
+                date: document.getElementById('tradeDate').value,
+                symbol: document.getElementById('tradeSymbol').value.toUpperCase(),
+                direction: direction,
+                entry: entry,
+                exit: exit,
+                size: size,
+                stopLoss: parseFloat(document.getElementById('stopLoss').value) || null,
+                target: parseFloat(document.getElementById('target').value) || null,
+                setup: document.getElementById('tradeSetup').value,
+                notes: document.getElementById('tradeNotes').value,
+                pnl: pnl,
+                pnlPercent: pnlPercent
+            };
+            
+            appData.trades.push(trade);
+            saveData();
+            renderJournal();
+            
+            // Reset form
+            document.getElementById('tradeForm').style.display = 'none';
+            document.querySelectorAll('#tradeForm input, #tradeForm select, #tradeForm textarea').forEach(input => {
+                if (input.type !== 'date') input.value = '';
+            });
+        });
+
+        // Settings panel handlers
+        document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+            const binId = document.getElementById('settingsBinId').value.trim();
+            const apiKey = document.getElementById('settingsApiKey').value.trim();
+            const statusDiv = document.getElementById('settingsStatus');
+            
+            if (!binId || !apiKey) {
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = '#fee2e2';
+                statusDiv.style.color = '#991b1b';
+                statusDiv.textContent = '❌ Please provide both Bin ID and API Key';
+                return;
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('tradingSystem_binId', binId);
+            localStorage.setItem('tradingSystem_apiKey', apiKey);
+            JSONBIN_BIN_ID = binId;
+            JSONBIN_API_KEY = apiKey;
+            
+            // Test connection and sync
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = '#fef3c7';
+            statusDiv.style.color = '#92400e';
+            statusDiv.textContent = '🔄 Testing connection and syncing data...';
+            
+            try {
+                // Try to save current data to cloud
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_API_KEY
+                    },
+                    body: JSON.stringify(appData)
+                });
+                
+                if (response.ok) {
+                    statusDiv.style.background = '#d1fae5';
+                    statusDiv.style.color = '#065f46';
+                    statusDiv.textContent = '✅ Connected! Your data is now syncing to the cloud.';
+                    updateSyncStatus('✅ Cloud sync enabled', 'success');
+                } else {
+                    throw new Error('Failed to connect');
+                }
+            } catch (error) {
+                statusDiv.style.background = '#fee2e2';
+                statusDiv.style.color = '#991b1b';
+                statusDiv.textContent = '❌ Connection failed. Please check your Bin ID and API Key.';
+                // Clear invalid credentials
+                localStorage.removeItem('tradingSystem_binId');
+                localStorage.removeItem('tradingSystem_apiKey');
+                JSONBIN_BIN_ID = '';
+                JSONBIN_API_KEY = '';
+            }
+        });
+
+        document.getElementById('testConnectionBtn').addEventListener('click', async () => {
+            const binId = document.getElementById('settingsBinId').value.trim();
+            const apiKey = document.getElementById('settingsApiKey').value.trim();
+            const statusDiv = document.getElementById('settingsStatus');
+            
+            if (!binId || !apiKey) {
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = '#fee2e2';
+                statusDiv.style.color = '#991b1b';
+                statusDiv.textContent = '❌ Please provide both Bin ID and API Key';
+                return;
+            }
+            
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = '#fef3c7';
+            statusDiv.style.color = '#92400e';
+            statusDiv.textContent = '🔄 Testing connection...';
+            
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+                    headers: {
+                        'X-Master-Key': apiKey
+                    }
+                });
+                
+                if (response.ok) {
+                    statusDiv.style.background = '#d1fae5';
+                    statusDiv.style.color = '#065f46';
+                    statusDiv.textContent = '✅ Connection successful! You can now save these settings.';
+                } else {
+                    throw new Error('Connection failed');
+                }
+            } catch (error) {
+                statusDiv.style.background = '#fee2e2';
+                statusDiv.style.color = '#991b1b';
+                statusDiv.textContent = '❌ Connection failed. Please check your Bin ID and API Key.';
+            }
+        });
+
+        document.getElementById('clearSettingsBtn').addEventListener('click', () => {
+            if (confirm('Clear cloud sync settings? Your local data will be preserved.')) {
+                localStorage.removeItem('tradingSystem_binId');
+                localStorage.removeItem('tradingSystem_apiKey');
+                JSONBIN_BIN_ID = '';
+                JSONBIN_API_KEY = '';
+                document.getElementById('settingsBinId').value = '';
+                document.getElementById('settingsApiKey').value = '';
+                
+                const statusDiv = document.getElementById('settingsStatus');
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = '#d1fae5';
+                statusDiv.style.color = '#065f46';
+                statusDiv.textContent = '✅ Cloud sync settings cleared. Now using local storage only.';
+                
+                updateSyncStatus('💾 Cloud sync disabled - using local storage', '');
+            }
+        });
+
+        document.getElementById('exportDataBtn').addEventListener('click', () => {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `trading-system-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('importDataBtn').addEventListener('click', () => {
+            document.getElementById('importFileInput').click();
+        });
+
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (confirm('Import this data? This will replace all current data.')) {
+                        appData = imported;
+                        saveData();
+                        renderAll();
+                        alert('✅ Data imported successfully!');
+                    }
+                } catch (error) {
+                    alert('❌ Invalid JSON file');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+            if (confirm('⚠️ Reset ALL data? This cannot be undone!')) {
+                if (confirm('Are you absolutely sure? This will delete all roadmap progress, education tracking, and trade logs.')) {
+                    appData = {
+                        roadmap: appData.roadmap.map(phase => ({
+                            ...phase,
+                            completed: false,
+                            tasks: phase.tasks.map(task => ({ ...task, completed: false }))
+                        })),
+                        education: appData.education.map(topic => ({
+                            ...topic,
+                            subtopics: topic.subtopics.map(st => ({ ...st, completed: false }))
+                        })),
+                        trades: []
+                    };
+                    saveData();
+                    renderAll();
+                    alert('🔄 All data has been reset to default state.');
+                }
+            }
+        });
+
+        // Load settings into form on tab switch
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                if (tab.dataset.tab === 'settings') {
+                    document.getElementById('settingsBinId').value = JSONBIN_BIN_ID;
+                    document.getElementById('settingsApiKey').value = JSONBIN_API_KEY;
+                }
+            });
+        });
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
